@@ -1,3 +1,8 @@
+// One scale for the fly-by, its path around each planet and the projection.
+const flightScale=.8;
+function storyRadius(W,s){
+  return flightScale*(s.compact?Math.min(W*.22,s.height<610?.89:1.10):Math.min(W*.144,1.98));
+}
 // One flight path, driven by the page position during both the guided tour
 // and free scrolling. Coordinates describe the projected ten-unit-high frustum.
 function flightPose(s){
@@ -22,7 +27,7 @@ function flightPose(s){
   ];
   // Follow the changing frames across the free space above the film.
   const film=s.frame*PI/4;
-  const filmY=sm?(W>6.3?2.42:2.24):3.24;
+  const filmY=sm?(W>6.3?2.52:2.49):3.24;
   const work=[
     W*((sm?0:.191)+(sm?.225:.082)*sin(film-.9)+.009*bank),
     filmY+.067*cos(film*2)+.04*drift,sm?min(.196,W*.0415):min(.31,W*.018),
@@ -30,7 +35,7 @@ function flightPose(s){
     .27*sin(film-.9)
   ];
   // Arrive in the chase view just as the first planet appears.
-  const r=sm?min(W*.22,s.height<610?.89:1.10):min(W*.144,1.98);
+  const r=s.planetRadius;
   const k=s.story,phase=sin(k*PI),turn=phase*(.85+.15*cos(k*2*PI));
   const story=[
     W*(sm?.086:.212)+r*(-.34+.47*turn)+.074*s.x,
@@ -42,8 +47,8 @@ function flightPose(s){
   // The three lens positions swing the ship along an arc below its glass.
   const theta=s.stage*.79+.053*bank;
   const lens=[
-    W*(sm?-.341+.124*sin(theta):.117+.228*sin(theta)),
-    sm?2.60-1.15*sin(theta)+drift*.06:-1.67-1.05*sin(theta*1.58)+drift*.07,
+    W*(sm?-.286+.099*sin(theta):.141+.182*sin(theta)),
+    sm?2.56-.92*sin(theta)+drift*.06:-1.35-.84*sin(theta*1.58)+drift*.07,
     sm?min(.227,W*.05):min(.40,W*.023),.74+.14*bank,.05,-.11-.64*cos(theta)+.074*drift,.13*bank
   ];
   // Finish in the opening of the rotating contact portal.
@@ -58,7 +63,7 @@ function flightPose(s){
   const offsetX=[.213,sm?-.09:.045,sm?.14:.045,sm?-.075:.035][i];
   const offsetY=[sm?-1.34:-1.13,sm?-.54:-.63,sm?.36:1.72,sm?.64:-.53][i];
   const twist=[-.6,.65,-.83,.58][i];
-  const size=scale*(1+.14*bend);
+  const size=scale*flightScale*(1+.14*bend);
   const side=Math.max(0,W*.5-size*2.6);
   const ceiling=5-(s.flight.header||0)*10/s.height-size*1.75;
   return {x:Math.max(-side,min(side,x+W*bend*offsetX)),y:Math.max(-4.76+size*2.2,min(ceiling,y+bend*offsetY)),size,

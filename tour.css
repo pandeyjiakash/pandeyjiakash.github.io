@@ -9,10 +9,8 @@
 .pad:before{content:"";position:absolute;inset:-16% -15% -30%;background:radial-gradient(ellipse,#00eaff1f,transparent 68%);z-index:-1;transition:transform .38s}
 .pad svg{width:68%;height:68%;margin-top:-8%;filter:drop-shadow(0 0 6px #00eaff99);transform:rotate(17deg)}
 html.world-ready .pad svg,html.no-gpu .pad svg{visibility:hidden}
-.pad i{position:absolute;width:100%;height:26%;border-radius:50%;bottom:0;border:1px solid #08e8f587;box-shadow:inset 0 0 9px #00ecff35,0 0 9px #00ecff20;transform:rotate(-3deg)}
-.pad i:nth-child(2){bottom:4%;width:78%;height:19%;border:1px solid #51f8ffbb;background:radial-gradient(ellipse,#15ffff55,#108bab04 65%)}
-.pad i:nth-child(3){bottom:0;border:2px solid transparent;border-left-color:white;border-right-color:var(--ice);animation:flick 3s ease-in-out infinite alternate}
-@keyframes flick{to{transform:rotate(-3deg) scale(.73,.67);opacity:.14}}
+.pad i{position:absolute;width:78%;height:21%;border-radius:50%;bottom:0;border:1px solid #08e8f587;box-shadow:inset 0 0 9px #00ecff35,0 0 7px #00ecff18;transform:rotate(-3deg)}
+#launch:is(:hover,:focus-visible) .pad i{border-color:#79f8ff;box-shadow:0 0 12px #00edff54}
 #launch:is(:hover,:focus-visible) .pad:before{transform:scale(1.38)}
 .flight-bar[hidden]{display:none}
 .flight-bar{display:flex;align-items:center;gap:1px;color:#bdffff;margin-right:auto}

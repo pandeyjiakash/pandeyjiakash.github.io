@@ -300,6 +300,51 @@ function shuttle(scene){
  });
  return {body,vents}
 }
+// Far from the planets the craft reads as a folded, illuminated delta.
+// Share the same camera and bank as the close-up, but use a single exhaust.
+function scout(foreground){
+ const hull=group(foreground),skin=solid(0x0c3944,.52,.28),glass=solid(0x07303f,.81,.21);
+ const rim=lit(0x4aeaf6),ice=lit(0xc4ffff),kevlar=solid(0x04141e,.51,.48);
+ const face=(mat,...v)=>{
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(v.flat(),3));geo.computeVertexNormals();
+  return mesh(hull,geo,mat);
+ };
+ const nose=[0,.06,-1.97],spine=[0,.38,.46],keel=[0,-.15,.73];
+ for(const sign of [-1,1]){
+  const wing=[2.02*sign,-.06,1.25],aft=[.45*sign,.06,.69],root=[.29*sign,.18,.79];
+  face(skin,nose,wing,aft);
+  face(glass,nose,aft,spine);
+  face(kevlar,spine,aft,keel);
+  face(rim,nose,wing,[1.75*sign,-.035,1.10]);
+  face(rim,wing,[1.68*sign,-.012,1.11],[1.66*sign,.001,1.04]);
+  face(ice,nose,[.06*sign,.303,-.14],spine);
+  face(skin,root,keel,spine);
+ }
+ const port=mesh(hull,new T.BoxGeometry(.49,.135,.145),ice);
+ port.position.set(0,.08,.80);
+ const core=flare(hull,1.08,[.04,.84,1.],1.95);
+ core.position.set(0,.085,.92);
+ const jet=new T.ShaderMaterial({
+  uniforms:{bank:{value:0},thrust:{value:0}},
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,
+  vertexShader:`varying vec2 v;uniform float bank,thrust;
+    void main(){
+     v=uv;float t=uv.y;
+     float z=t*(1.55+thrust*2.1);
+     vec3 p=vec3((uv.x-.5)*(.65-.32*t)+.085*z*z*bank,.07+.022*z*z,.86+z);
+     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+    }`,
+  fragmentShader:`varying vec2 v;
+    void main(){
+     float d=abs(v.x-.5);
+     float trail=exp(-d*18.)+.19*exp(-d*4.);
+     gl_FragColor=vec4(.08,.84,1.,trail*pow(1.-v.y,1.55));
+    }`
+ });
+ const tail=mesh(hull,new T.PlaneGeometry(1,1,1,20),jet);tail.frustumCulled=false;tail.renderOrder=7;
+ return {hull,jet,core}
+}
 function warp(scene){
  const coords=[],seed=[];
  for(let i=0;i<900;i++)for(let e=0;e<2;e++){
@@ -322,10 +367,10 @@ function warp(scene){
  const points=new T.LineSegments(g,extras);points.frustumCulled=false;points.renderOrder=-2;scene.add(points);return extras.uniforms;
 }
 export function voyage(stage,foreground){
- // The miniature on Home and the full-size ship in the profile share geometry and thrusters.
+ // One uninterrupted path moves from the distant delta to the detailed fly-by.
  const root=group(stage),dest=planets(root),craft=shuttle(foreground),streaks=warp(root),floor=floorGrid(root);
  const takeoff=group(stage),fast=warp(takeoff);
- const ship=craft.body;
+ const ship=craft.body,delta=scout(foreground);
  const contrast=mesh(foreground,new T.PlaneGeometry(1,1),new T.ShaderMaterial({
    transparent:true,depthWrite:false,
    vertexShader:'varying vec2 q; void main(){q=uv-.5; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -349,12 +394,26 @@ export function voyage(stage,foreground){
   const {size,pitch,yaw,roll,turn,boost,trail}=s.flight.pose;
   // Constant projected size across depths. Fly in front of the glass and film.
   const depth=.54+.108*(1-smooth(0,1,abs(s.sectionPos-2)));
-  ship.position.set(0,0,10-10*depth);
-  ship.scale.setScalar(size*depth);
-  ship.rotation.set(pitch,yaw,roll,'ZXY');
+  const detail=1-smooth(.14,.64,abs(s.sectionPos-2));
+  const distant=delta.hull;
+  ship.visible=detail>.001;
+  distant.visible=detail<.999;
+  if(ship.visible){
+   ship.position.set(0,0,10-10*depth);
+   ship.scale.setScalar(size*depth*detail);
+   ship.rotation.set(pitch,yaw,roll,'ZXY');
+   fire(s.time,boost,turn,trail);
+  }
+  if(distant.visible){
+   distant.position.set(0,0,10-10*depth);
+   distant.scale.setScalar(size*depth*(1-smooth(.44,1,detail)));
+   distant.rotation.set(pitch+.09,yaw,roll,'ZXY');
+   delta.jet.uniforms.bank.value=turn;
+   delta.jet.uniforms.thrust.value=boost;
+   delta.core.material.uniforms.power.value=1.55+boost*1.7;
+  }
   contrast.position.set(0,0,0);
-  contrast.scale.setScalar(size*7.2);
-  fire(s.time,boost,turn,trail);
+  contrast.scale.setScalar(size*(5.3+detail*1.9));
   const t=s.flight.launch,arc=smooth(.15,.98,t);
   takeoff.visible=!s.still&&s.flight.active&&t>.16&&t<1;
   if(takeoff.visible){
@@ -379,7 +438,7 @@ export function voyage(stage,foreground){
   floor.power.value=enter*(1-exit);floor.trip.value=k;floor.time.value=s.time;
   floor.aspect.value=W*.1;floor.height.value=small?.69:.474;floor.compact.value=small?1:0;
   floor.center.value=.5+cx/W;
-  const r=small?min(W*.22,s.height<610?.89:1.10):min(W*.144,1.98);
+  const r=s.planetRadius;
   for(let i=0;i<4;i++){
     const p=dest[i],d=i-k,away=max(-d,0),ahead=max(d,0),direction=i%2?-1:1;
     const grow=(1+.38*away+2.42*away*away)/(1+3.9*ahead+2.45*ahead*ahead);

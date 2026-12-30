@@ -9,7 +9,7 @@ const jobs=portfolio.jobs, stops=$$('.anchor'), end=stops.length-1;
 // Physical scroll stops include every role. Scene coordinates hold on Profile during the flight.
 const profileStart=stops.indexOf($('#profile')), profileSpan=jobs.length-1;
 const profileScene=nav.indexOf('profile'), serviceScene=nav.indexOf('services');
-const state={section:0,index:0,frame:0,goal:0,step:0,stage:0,mx:0,my:0,x:0,y:0,photo:0,exposure:0,uncover:false,pos:0,speed:0,time:0,compact:false,paused:false};
+const state={section:0,index:0,frame:0,goal:0,step:0,stage:0,mx:0,my:0,x:0,y:0,projecting:false,exposure:0,origin:[.50,.48],pos:0,speed:0,time:0,compact:false,paused:false};
 const spaceSky=$('.career-scape'),sky=$('#sky'), act=$('#watch'), profile=$('#resume'), player=$('#player'), full=player.querySelector('video');
 let screen, raf=0, oldT=0, scrollGoal=0, staticDraws=0, moved=false;
 let playing=-1, previewRequest=0, drag=null, ignore=0;
@@ -34,6 +34,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!readout.hidden){setSignal(false);receiver.focus({preventScroll:true})}
 });
 const setVisible=(n)=>{
+ if(n!==0&&state.projecting){hovering=latched=false;expose(false)}
  if(nav[n]!=='contact'&&!readout.hidden)setSignal(false);
  scenes.forEach((el,i)=>{el.inert=n!==i;el.classList.toggle('is-on',n===i)});
  $$('header a').forEach(a=>{if(a.hash==='#'+nav[n])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
@@ -41,20 +42,43 @@ const setVisible=(n)=>{
 const mouseXY=e=>{if(!reduced.matches){state.mx=2*e.clientX/innerWidth-1;state.my=2*e.clientY/innerHeight-1;wake()}};
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')mouseXY(e)},{passive:true});
 document.addEventListener('pointerleave',()=>{state.mx=state.my=0;wake()});
-const face=$('#face');
-face.addEventListener('pointermove',e=>{if(e.pointerType==='touch')mouseXY(e)},{passive:true});
-face.onpointerleave=()=>{state.mx=state.my=0;wake()};
+// Sample the entry point once. Moving the pointer then steers the highlight,
+// without chasing the reveal edge back and forth over the eyes.
+const face=$('#face'),profileFace=$('#switchFace');
+let hovering=false,latched=false;
+function expose(active,event){
+ if(active&&state.exposure===0){
+   const r=face.getBoundingClientRect();
+   state.origin=event&&event.clientX!=null
+     ? [.5+(event.clientX-r.left-r.width*.5)/(1.875*r.width),.5-(event.clientY-r.top-r.height*.5)/(1.25*r.width)]
+     : [.51,.43];
+ }
+ face.setAttribute('aria-pressed',String(active));
+ state.projecting=active;
+ wake()
+}
+face.onpointerenter=e=>{
+ if(e.pointerType==='touch'||e.buttons)return;
+ hovering=true;mouseXY(e);expose(true,e)
+};
+face.onpointerleave=e=>{
+ if(e.pointerType==='touch')return;
+ hovering=false;state.mx=state.my=0;expose(latched)
+};
+face.onclick=e=>{
+ // A tap or keyboard activation toggles the effect. A mouse can preview
+ // it on hover or switch it off while still over the image.
+ latched=hovering?false:!state.projecting;
+ expose(hovering?!state.projecting:latched,e.detail?e:null)
+};
+face.onkeydown=e=>{if(e.key==='Escape'){latched=false;expose(false)}};
+face.onblur=()=>{if(!hovering&&latched){latched=false;expose(false)}};
+window.addEventListener('blur',()=>{hovering=false;expose(latched)});
 function setPortrait(button,isPhoto){
  button.setAttribute('aria-pressed',String(isPhoto));
  button.setAttribute('aria-label',isPhoto?'Show hologram of Akash Pandey':'Reveal original photo of Akash Pandey');
- if(button===face){
-   state.uncover=isPhoto;
-   wake();
- }
 }
-for(const button of [face,$('#switchFace')]){
- button.onclick=()=>setPortrait(button,button.getAttribute('aria-pressed')!=='true');
-}
+profileFace.onclick=()=>setPortrait(profileFace,profileFace.getAttribute('aria-pressed')!=='true');
 function framePath(i){return 'assets/images/'+films[i].id+'.jpg'}
 $('.frames').innerHTML=films.map((p,i)=>'<button aria-label="Select '+p.title+'" title="'+p.title+'"><img src="'+framePath(i)+'" alt="" draggable="false"></button>').join('');
 const thumbs=$$('.frames button');
@@ -75,9 +99,17 @@ thumbs.forEach((b,i)=>b.onclick=()=>{let nearest=i-state.index;if(Math.abs(neare
 $('.previous').onclick=()=>selectFilm(state.goal-1);
 $('.next').onclick=()=>selectFilm(state.goal+1);
 const dragArea=$('.drag');
+// Clicking a wing advances the reel. Dragging across it still scrubs.
+dragArea.addEventListener('click',e=>{
+ if(e.target!==dragArea||performance.now()<ignore||moved)return;
+ const x=e.clientX-state.width*.5;
+ const distance=Math.abs(x)/(state.stripWidth*state.height*.1);
+ if(distance<.5||distance>1.28)return;
+ selectFilm(state.goal+Math.sign(x))
+});
 dragArea.addEventListener('pointerdown',e=>{
   if(e.target.closest('.square')||!e.isPrimary||e.button!==0)return;
-  drag={x:e.clientX,y:e.clientY,last:e.clientX,t:e.timeStamp,id:e.pointerId,base:state.frame,velocity:0,width:Math.min(innerWidth*.59,innerHeight*.75)};moved=false;
+  drag={x:e.clientX,y:e.clientY,last:e.clientX,t:e.timeStamp,id:e.pointerId,base:state.frame,velocity:0,width:state.stripWidth*state.height*.1};moved=false;
 });
 dragArea.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId)return;
@@ -182,6 +214,8 @@ let cuts=[];
 const pad=$('.pad');
 function locatePad(){
  const r=pad.getBoundingClientRect(),o=$('#opening').getBoundingClientRect();
+ const f=face.getBoundingClientRect();
+ state.portrait={cx:f.left+f.width*.5,cy:f.top-o.top+f.height*.5,span:f.width*1.25};
  state.flight.header=$('header').offsetHeight;
  state.flight.anchor={x:r.left+r.width*.5,y:r.top-o.top+r.height*.42,size:r.width};
  wake()
@@ -194,7 +228,7 @@ function seek(p){
 const tour=createTour({state,films,jobs,groups:portfolio.services.groups,stops,profileStart,stage,selectFilm,reduced,wake,seek,suspend});
 const padObserver=new ResizeObserver(locatePad);
 padObserver.observe($('.identity'));
-padObserver.observe(pad);
+padObserver.observe(pad);padObserver.observe(face);
 document.fonts.ready.then(locatePad);
 function readScroll(){
  if(state.flight.active||!cuts.length||innerWidth!==layoutWidth||innerHeight!==layoutHeight)return;
@@ -210,8 +244,14 @@ function resize(){
  const last=cuts[end],previous=scrollGoal;
  cuts=stops.map(el=>el.offsetTop);
  layoutWidth=innerWidth;layoutHeight=innerHeight;
- state.width=cinema.clientWidth;state.height=cinema.clientHeight;
+ state.flightScale=flightScale;state.width=cinema.clientWidth;state.height=cinema.clientHeight;
  state.compact=getComputedStyle(root).getPropertyValue('--stacked').trim()==='1';
+ const W=10*state.width/state.height;
+ state.planetRadius=storyRadius(W,state);
+ state.stripWidth=state.compact?Math.min(4.34,W*.725):Math.min(5.86,W*.482);
+ state.stripY=state.compact?.32:.18;
+ root.style.setProperty('--film-width',state.stripWidth*state.height*.1+'px');
+ root.style.setProperty('--film-y',(50-state.stripY*10)+'%');
  locatePad();screen?.resize();
  // Preserve the current stop when the scroll distances change on rotation.
  if(state.flight.active)seek(state.pos);
@@ -243,8 +283,7 @@ function draw(now){
  state.x=damp(state.x,stop?0:state.mx,ease(6));state.y=damp(state.y,stop?0:state.my,ease(6));
  state.speed=damp(state.speed,clamp((state.pos-old)/dt,-4,4),ease(7));
  state.stage=damp(state.stage,state.step,ease(7.5));
- state.exposure=stop?Number(state.uncover):clamp(state.exposure+(state.uncover?1:-1)*dt/.62);
- state.photo=smooth(0,1,state.exposure);
+ state.exposure=stop?Number(!!state.projecting):clamp(state.exposure+elapsed*(state.projecting?1/.72:-1/.48));
  if(!moved)state.frame=damp(state.frame,state.goal,ease(9.8));
  state.story=clamp(state.pos-profileStart,0,profileSpan);
  const f=state.pos-state.story,n=clamp(Math.round(f),0,scenes.length-1);
@@ -272,7 +311,7 @@ function draw(now){
 function fallback(){
  root.classList.add('no-gpu');
  const outer=$('.f-strip'), elements=films.map((p,i)=>{const node=new Image;node.src=framePath(i);outer.append(node);return node});
- const cube=$('.f-photo'),lens=$('.f-optic'),globe=$('.f-globe'),rocket=$('.f-flight');
+ const lens=$('.f-optic'),globe=$('.f-globe'),rocket=$('.f-flight');
  lens.innerHTML=Array.from({length:10},(_,i)=>'<i style="--r:'+(30+i*6)+'%;--ry:'+(i*7)+'deg;--x:0%"></i>').join('');
  outer.append(media);
  return {resize(){},video(i){media.hidden=i<0},draw(s){
@@ -280,13 +319,11 @@ function fallback(){
   rocket.style.width=(s.height*.42*size)+'px';
   rocket.style.transform='translate(-50%,-50%) translate('+x*s.height*.1+'px,'+(-y*s.height*.1)+'px) rotate('+(-roll)+'rad)';
   globe.style.opacity=1-smooth(.23,.76,Math.abs(s.sectionPos-profileScene));
-  globe.style.transform='translate(-50%,-50%) rotate('+(s.story*64+s.time*3)+'deg)';
-  cube.style.opacity=1-smooth(.16,.8,s.pos);
-  cube.src.endsWith(s.photo>.5?'portrait.webp':'holograph.webp')||(cube.src='assets/'+(s.photo>.5?'portrait.webp':'holograph.webp'));
+  globe.style.transform='translate(-50%,-50%) scale('+s.flightScale+') rotate('+(s.story*64+s.time*3)+'deg)';
   const dist=Math.abs(s.pos-1);
   outer.style.opacity=1-smooth(.32,.79,dist);
   elements.forEach((el,i)=>{const k=mod(i-s.frame+4)-4;el.style.visibility=Math.abs(k)>2.2?'hidden':'visible';el.style.transform='translate3d('+(k*106)+'%,0,'+(-Math.abs(k)*250)+'px) rotateY('+(-k*30)+'deg)';el.style.opacity=1-.32*Math.abs(k)});
-  lens.style.opacity=smooth(serviceScene-.76,serviceScene-.07,s.sectionPos)*(1-smooth(.2,.78,s.sectionPos-serviceScene)+smooth(.47,1,s.sectionPos-serviceScene));lens.style.transform='translate(-50%,-50%) rotateY('+(s.stage*17+25+s.x*14)+'deg) rotateZ('+(s.time*9)+'deg)';
+  lens.style.opacity=smooth(serviceScene-.76,serviceScene-.07,s.sectionPos)*(1-smooth(.2,.78,s.sectionPos-serviceScene)+smooth(.47,1,s.sectionPos-serviceScene));lens.style.transform='translate(-50%,-50%) scale('+(s.section===serviceScene?.8:1)+') rotateY('+(s.stage*17+25+s.x*14)+'deg) rotateZ('+(s.time*9)+'deg)';
  }}
 }
 const query=new URL(location.href).searchParams;
@@ -301,4 +338,4 @@ state.pos=scrollGoal;setVisible(0);
 if(query.get('show')==='education')window.addEventListener('load',()=>{
  $('[data-profile]').click();$('.sheet').scrollTop=$('.sheet').scrollHeight;
 },{once:true});
-import('./space.js?v=home2').then(m=>m.createSpace({state,films,framePath,wake})).catch(err=>{console.warn('Using composited film preview',err);return fallback()}).then(s=>{screen=s;resize();if(playing>=0&&media.readyState>1)s.video(playing,media);wake()});
+import('./space.js?v=stardust1').then(m=>m.createSpace({state,films,framePath,wake})).catch(err=>{console.warn('Using composited film preview',err);return fallback()}).then(s=>{screen=s;resize();if(playing>=0&&media.readyState>1)s.video(playing,media);wake()});

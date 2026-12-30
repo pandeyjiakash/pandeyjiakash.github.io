@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#02070a">
+<meta name="theme-color" content="#020507">
 <title>Akash Pandey — AI Filmmaker</title>
 <meta name="description" content="Explore Akash Pandey’s AI films, commercials and VFX work, from Netflix’s The Last Salute to campaigns for Air India, Hyundai and TATA.">
 <link rel="canonical" href="https://pandeyjiakash.com/">
@@ -15,17 +15,16 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="modulepreload" href="assets/three.core.min.js">
 <link rel="modulepreload" href="assets/three.module.min.js">
-<link rel="preload" as="image" href="assets/holograph.webp">
-<link rel="preload" as="image" href="assets/portrait.webp">
+<link rel="preload" as="image" href="assets/stardust.webp" fetchpriority="high">
 <link rel="preload" as="font" href="assets/syne-700.ttf" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="scene.css?v=home2">
-<link rel="stylesheet" href="tour.css?v=home2">
+<link rel="stylesheet" href="scene.css?v=stardust1">
+<link rel="stylesheet" href="tour.css?v=stardust1">
 <link rel="stylesheet" href="receiver.css">
-<link rel="stylesheet" href="adaptive.css?v=home2">
+<link rel="stylesheet" href="adaptive.css?v=stardust1">
 <script src="data.js" defer></script>
-<script src="route.js" defer></script>
+<script src="route.js?v=stardust1" defer></script>
 <script src="tour.js" defer></script>
-<script src="sequence.js?v=home2" defer></script>
+<script src="sequence.js?v=stardust1" defer></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -59,18 +58,20 @@
    <div id="sky" aria-hidden="true"></div>
    <div class="career-scape" aria-hidden="true"></div>
    <canvas id="world" aria-hidden="true"></canvas>
-   <div id="fallback" aria-hidden="true"><img class="f-photo" src="assets/holograph.webp" alt=""><div class="f-strip"></div><div class="f-globe"><i></i></div><div class="f-optic"></div><svg class="f-flight" viewBox="0 0 80 60"><use href="#flight-mark"/></svg></div>
+   <div id="fallback" aria-hidden="true"><div class="f-strip"></div><div class="f-globe"><i></i></div><div class="f-optic"></div><svg class="f-flight" viewBox="0 0 80 60"><use href="#flight-mark"/></svg></div>
    <section id="opening" class="scene is-on" aria-label="Home">
     <div class="identity">
      <h1 aria-label="Akash Pandey"><span>AKASH</span><span>PANDEY</span></h1>
      <div class="job"><svg><use href="#camera"/></svg>AI FILMMAKER</div>
      <p>I can help you integrate AI seamlessly into <a href="#services" data-step="0">pre-production</a>, <a href="#services" data-step="1">production</a> and <a href="#services" data-step="2">post-production</a> of your films.</p>
      <button id="launch" aria-label="Launch guided tour" aria-describedby="tour-guide">
-      <span class="pad" aria-hidden="true"><i></i><i></i><i></i><svg><use href="#flight-mark"/></svg></span>
+      <span class="pad" aria-hidden="true"><i></i><svg><use href="#flight-mark"/></svg></span>
      </button>
      <span id="tour-guide" class="sr-only">Travel through all eight films, each role and the services. Pause or skip in the header. Scroll or press Escape to take over.</span>
     </div>
-    <button id="face" aria-label="Reveal original photo of Akash Pandey" aria-pressed="false"></button>
+    <button id="face" aria-label="Holographic portrait of Akash Pandey" aria-pressed="false">
+     <span class="stardust" aria-hidden="true"><img src="assets/stardust.webp" alt="" width="1536" height="1024" fetchpriority="high" draggable="false"></span>
+    </button>
     <div class="foot">
      <a class="scrollhint" href="#work"><svg viewBox="0 0 16 26" fill="none" stroke="currentColor"><rect x="1" y="1" width="14" height="24" rx="7"/><path d="M8 6v5" stroke-width="2"/></svg>Scroll to explore</a>
     </div>
@@ -167,7 +168,7 @@
 <dialog id="resume" aria-labelledby="profileTitle">
  <div class="sheet">
   <button data-close aria-label="Close profile" class="square"><svg><use href="#cross"/></svg></button>
-  <div class="still"><button id="switchFace" aria-label="Reveal original photo of Akash Pandey" aria-pressed="false"><img src="assets/holograph.webp" alt="Holographic portrait of Akash Pandey"><img src="assets/portrait.webp" alt="Akash Pandey"></button></div>
+  <div class="still"><button id="switchFace" aria-label="Reveal original photo of Akash Pandey" aria-pressed="false"><img loading="lazy" src="assets/holograph.webp" alt="Holographic portrait of Akash Pandey"><img loading="lazy" src="assets/portrait.webp" alt="Akash Pandey"></button></div>
   <div class="credits"><h2 id="profileTitle">Akash <br>Pandey<span>.</span></h2><p>AI Filmmaker · Mumbai</p><h3>Experience</h3><div class="jobs"></div><h3>Education</h3><div class="jobs education"></div></div>
  </div>
 </dialog>

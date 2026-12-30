@@ -1,5 +1,6 @@
-import {portrait} from './hologram.js?v=home2';
-import {voyage} from './voyage.js';
+import {wormhole} from './wormhole.js?v=stardust1';
+import {portrait} from './hologram.js?v=stardust1';
+import {voyage} from './voyage.js?v=stardust1';
 import * as T from './assets/three.module.min.js';
 const {sin,cos,PI,sqrt,abs,pow,min,max}=Math, tau=PI*2;
 const clamp=(x,a=0,b=1)=>max(a,min(x,b)),mix=(a,b,f)=>a+(b-a)*f;
@@ -97,7 +98,7 @@ function lensAssembly(scene) {
   if(!root.visible)return;
   const small=s.compact;
   const scale=(small?min(W*.165,.58):min(W*.091,1.23))*mix(.49,1,enter)*(1+exit*.47);
-  root.scale.setScalar(scale);
+  root.scale.setScalar(s.flightScale*scale);
   root.position.set(mix(W*.59,small?0:W*.232,enter)+W*.34*exit,small?2.4:-.06,0);
   root.rotation.set(.19+.055*sin(s.time*.59)+s.y*.11,-.77+(.65-enter*.65)+.13*s.x+.115*sin(s.time*.42)+exit*.58,-.32+.075*sin(s.time*.41)+.31*(1-enter));
   const focus=4-s.stage*2;
@@ -115,22 +116,30 @@ function lensAssembly(scene) {
 function ribbon(scene,films,paths,wake){
  const loom=group(scene),rafters=[],loader=new T.TextureLoader();
  let movieTex=null,playing=-1;
- const vert=`uniform float x0, radius, frame, curve, arc, tilt, stride, sail, bounce;
+ // All frames sample the same curve, even part way through a drag.
+ // Keep the active film flat at its native aspect ratio. Beyond either
+ // gate the perforations recede and the emulsion curls into the orbit.
+ const vert=`uniform float x0,frame,arc,stride;
  varying vec2 v;
+ varying float tail;
  void main(){
    v=uv;
-   float u=(x0+position.x)*stride;
-   float a=u/radius;
-   float x=mix(u,sin(a)*radius,curve);
-   float z=(cos(a)-1.)*radius*curve;
-   float y=position.y*frame + arc*u + (1.-cos(a))*tilt + sail*sin(a*2.+bounce);
-   gl_Position=projectionMatrix*modelViewMatrix*vec4(x,y,z,1.);
+   float reel=x0+position.x;
+   float side=sign(reel);
+   tail=max(0.,abs(reel)-.5);
+   float bend=1.-exp(-tail*1.56);
+   float z=-stride*tail*(.59+.22*tail);
+   float x=side*stride*(min(abs(reel),.5)+.55*bend+.11*tail);
+   float y=frame*(position.y/(1.+.42*tail+.14*tail*tail)+side*(.19*bend+.062*tail))+arc*x;
+   vec2 projected=vec2(x,y)*(1.-z*.1);
+   gl_Position=projectionMatrix*modelViewMatrix*vec4(projected,z,1.);
  }`;
  const frag=`varying vec2 v;
+ varying float tail;
  uniform sampler2D poster; uniform sampler2D clip;
- uniform float gain,mixv,clock,opacity,reflecting;
+ uniform float gain,mixv,clock,opacity;
  void main(){
-  float y=reflecting>.5 ? 1.-v.y:v.y;
+  float y=v.y;
   float d=min(y,1.-y);
   float edge=1.-smoothstep(.0,.004,min(d,min(v.x,1.-v.x)));
   vec2 uv=vec2((v.x-.012)/.976,(y-.081)/.838);
@@ -145,25 +154,25 @@ function ribbon(scene,films,paths,wake){
   }else{
     c=texture2D(poster,uv).rgb;
     if(mixv>.0)c=mix(c,texture2D(clip,uv).rgb,mixv);
-    c*=.43+.57*gain;
+    float tone=dot(c,vec3(.21,.72,.07));
+    c=mix(c*.25+tone*vec3(.04,.35,.46),c,gain);
     c+=vec3(.0,.052,.073)*(1.-gain);
   }
   float beam=pow(max(0.,1.-abs(fract(clock*.09+v.x*.165)-.5)*2.),11.);
   c+=vec3(.05,.89,1.)*(edge*(.43+.46*gain)+beam*.44*step(d,.067));
-  float fall=reflecting>.5?.225*pow(v.y,2.8):1.;
-  gl_FragColor=vec4(c,opacity*fall);
+  float fall=1.-smoothstep(.48,2.22,tail);
+  gl_FragColor=vec4(c,opacity*fall*(1.-.24*smoothstep(.0,.8,tail)));
  }`;
  const plane=new T.PlaneGeometry(1,1,38,1);
  films.forEach((p,i)=>{
    const poster=loader.load(paths(i),wake);
    poster.minFilter=T.LinearMipmapLinearFilter;poster.anisotropy=4;
    const uniforms={poster:{value:poster},clip:{value:poster}};
-   for(const name of ['gain','mixv','clock','opacity','x0','radius','frame','curve','arc','tilt','stride','sail','bounce'])uniforms[name]={value:0};
-   for(let b=0;b<2;b++){
-    const mat=new T.ShaderMaterial({vertexShader:vert,fragmentShader:frag,transparent:true,depthWrite:false,uniforms:{...uniforms,reflecting:{value:b}}});
-    const o=mesh(loom,plane,mat);o.frustumCulled=false;o.userData.index=i;o.userData.flip=b;
-    rafters.push(o)
-   }
+   for(const name of ['gain','mixv','clock','opacity','x0','frame','arc','stride'])uniforms[name]={value:0};
+   const mat=new T.ShaderMaterial({vertexShader:vert,fragmentShader:frag,transparent:true,depthWrite:false,uniforms});
+   const o=mesh(loom,plane,mat);
+   o.frustumCulled=false;o.userData.index=i;
+   rafters.push(o)
  });
  function video(i,videoElement){
    playing=i;
@@ -179,27 +188,26 @@ function ribbon(scene,films,paths,wake){
   const f=s.pos,p=smooth(.08,.96,f),q=smooth(1.05,1.82,f);
   loom.visible=p>0&&q<1;
   if(!loom.visible)return;
-  const stride=s.compact?min(5.48,W*.774):min(6.66,W*.53);
-  const width=stride*(1+.22*(1-p)+.2*q),height=width*.651;
+  const stride=s.stripWidth;
+  const width=stride*(1+.22*(1-p)+.2*q),height=width*.655;
   const entry=1-p;
-  loom.position.set(W*(entry*.61-q*.62),.19+(s.compact?.1:0)-entry*4.32+q*3.42,-1.04*entry+q*4.2);
+  loom.position.set(W*(entry*.61-q*.62),s.stripY-entry*4.32+q*3.42,-1.04*entry+q*4.2);
   loom.rotation.set(.03*s.y-.55*entry,.035*s.x+(entry-q)*.42,.55*entry-.48*q-.006*s.x);
   const progress=s.frame+1.65*entry+q*1.52;
   for(const r of rafters){
     const u=r.material.uniforms,i=r.userData.index;
     const n=films.length, delta=((i-progress+n*.5)%n+n)%n-n*.5;
-    r.visible=abs(delta)<2.78;
+    r.visible=abs(delta)<3.22;
     if(!r.visible)continue;
     const selected=1-smooth(.17,1.1,abs(delta));
     u.gain.value=selected;
-    u.opacity.value=(1-smooth(2.04,2.8,abs(delta)))*smooth(0,.46,p)*(1-smooth(.44,1,q));
-    u.x0.value=delta;u.clock.value=s.time+delta*1.83;u.radius.value=stride*1.9;
-    u.frame.value=height;u.stride.value=width;u.curve.value=.97;
-    u.arc.value=entry*.26+q*.19-.003;
-    u.sail.value=.3*(entry+q)+.043*sin(s.time*.7);u.bounce.value=s.time*.4;u.tilt.value=.65*entry+.15;
-    if(!r.userData.flip)u.mixv.value=i===playing?min(1,u.mixv.value+.12):0;
-    r.position.y=r.userData.flip?-height-.12:0;
-    r.renderOrder=40-Math.round(abs(delta)*10)-r.userData.flip*4
+    u.opacity.value=smooth(0,.46,p)*(1-smooth(.44,1,q));
+    u.x0.value=delta;u.clock.value=s.time+delta*1.83;
+    u.frame.value=height;u.stride.value=width;
+    u.arc.value=entry*.26+q*.19;
+    u.mixv.value=i===playing?min(1,u.mixv.value+.12):0;
+    r.renderOrder=40-Math.round(abs(delta)*10);
+
   }
  }
  return {video,draw}
@@ -269,7 +277,7 @@ function lightPath(scene){
   const leaveFilm=1-smooth(1.16,1.79,t);
   const filmGain=mix(.54,1,smooth(.01,.36,t))*(1-smooth(.6,.93,t)*.84+smooth(1.05,1.42,t)*.81);
   const lensGain=smooth(2.27,2.77,t)*(.32+smooth(3.1,3.94,t)*.54);
-  u.cut.value=leaveFilm*filmGain+lensGain;
+  u.cut.value=leaveFilm*filmGain*(1-smooth(.45,.88,t)*(1-smooth(1.1,1.5,t)))+lensGain;
  }
 }
 function specks(scene){
@@ -303,7 +311,7 @@ function specks(scene){
  return (s,W)=>{
    uniforms.span.value=W;uniforms.u.value=s.time;uniforms.progress.value=s.pos;
    uniforms.offset.value.set(s.x,s.y);uniforms.power.value=abs(s.speed);
-   uniforms.strength.value=.38+.17*abs(s.speed)+mix(.22,.14,smooth(0,1,s.pos))
+   uniforms.strength.value=.8*(.38+.17*abs(s.speed)+mix(.22,.14,smooth(0,1,s.pos)))
  }
 }
 function portal(scene){
@@ -347,7 +355,7 @@ export function createSpace({state,films,framePath,wake}){
  for(const lamp of stage.children)if(lamp.isLight)foreground.add(lamp.clone());
  const craftCamera=camera.clone();
  renderer.autoClear=false;
- const cines=ribbon(stage,films,framePath,wake),dots=portrait(stage,wake),beam=lightPath(stage),snow=specks(stage),rings=portal(stage),optic=lensAssembly(stage),career=voyage(stage,foreground);
+ const horizon=wormhole(stage),cines=ribbon(stage,films,framePath,wake),dots=portrait(stage,wake),beam=lightPath(stage),snow=specks(stage),rings=portal(stage),optic=lensAssembly(stage),career=voyage(stage,foreground);
  let width;
  function resize(){
   const W=state.width,H=state.height;
@@ -358,7 +366,7 @@ export function createSpace({state,films,framePath,wake}){
   camera.aspect=craftCamera.aspect=W/H;camera.updateProjectionMatrix();craftCamera.updateProjectionMatrix();width=10*W/H;
  }
  function draw(s){
-   snow(s,width);beam(s,width);dots(s,width,canvas.height);cines.draw(s,width);optic(s,width);career(s,width);rings(s,width);
+   horizon(s,width);snow(s,width);beam(s,width);dots(s,width,canvas.height);cines.draw(s,width);optic(s,width);career(s,width);rings(s,width);
    renderer.clear();
    renderer.render(stage,camera);
    renderer.clearDepth();
