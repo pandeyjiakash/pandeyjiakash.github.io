@@ -16,7 +16,7 @@ header{padding-inline:var(--rim);padding-top:var(--cap);height:calc(var(--bar) +
 .identity{z-index:1;pointer-events:none}
 #opening .foot{z-index:2}
 .story-base button,.mail{min-height:44px}
-#focus span,#face span{pointer-events:none}
+#focus span{pointer-events:none}
 dialog{overscroll-behavior:contain;max-height:calc(96dvh - var(--cap) - env(safe-area-inset-bottom))}
 #resume{overflow:hidden}
 .sheet{max-height:calc(95dvh - var(--cap) - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
@@ -28,14 +28,13 @@ dialog{overscroll-behavior:contain;max-height:calc(96dvh - var(--cap) - env(safe
 #player:has(.direct:not([hidden])) video{max-height:calc(90dvh - 156px)}
 .frames button{min-height:44px}
 /* Keep the portrait visible through module and WebGL initialization. */
-html:not(.world-ready):not(.no-gpu)[data-scene="2"] #opening:before{content:"";position:absolute;top:47.3%;left:71.7%;width:min(49vw,68.8svh);aspect-ratio:1;transform:translate(-50%,-50%);background:center/contain no-repeat url(assets/holograph.webp);mix-blend-mode:screen}
+html:not(.world-ready):not(.no-gpu) #opening:before{content:"";position:absolute;top:47.3%;left:71.7%;width:min(49vw,68.8svh);aspect-ratio:1;transform:translate(-50%,-50%);background:center/contain no-repeat url(assets/holograph.webp);mix-blend-mode:screen}
 @media(max-width:1000px) and (aspect-ratio > 4/5) and (min-width:501px){
  header{gap:4vw;font-size:14px}
  nav{gap:3.5vw}
  .identity{width:44%}
  .identity p{font-size:clamp(14px,1.85vw,16px);width:100%;line-height:1.48}
  #face{width:43%}
- #face span{bottom:10%}
  .step button{font-size:clamp(19px,3.1vw,27px);min-height:max(48px,9svh)}
  .step p{font-size:15px}
  .channels .mail{font-size:clamp(15px,2.35vw,20px);gap:1.4vw}
@@ -46,9 +45,7 @@ html:not(.world-ready):not(.no-gpu)[data-scene="2"] #opening:before{content:"";p
  .story-copy h3{font-size:clamp(23px,3.35vw,32px)}
  .story-controls{gap:2vw}
  .years a{font-size:clamp(10px,1.5vw,13px)}
- .looks{gap:5px}
- .looks button{width:55px}
- .look-title,.scrollhint{font-size:10px}
+ .scrollhint{font-size:10px}
  .sheet .square{right:10px;top:10px}
  .jobs>div{flex-direction:column;gap:4px;padding:8px 0}
  .jobs span{text-align:left}
@@ -77,10 +74,7 @@ html:not(.world-ready):not(.no-gpu)[data-scene="2"] #opening:before{content:"";p
 @media(max-height:540px) and (orientation:landscape){
  header{font-size:13px;gap:4vw}
  .scrollhint{display:none}
- #opening .foot{left:auto}
- #face span{bottom:0}
  #face{height:65%;width:42%}
- .looks button{height:44px}
  .job{font-size:11px}
  .story-copy{top:calc(var(--bar) + max(56px,13.8svh));width:46%;max-width:46%}
  .story-copy h3{font-size:6.1svh}
@@ -151,14 +145,13 @@ html:not(.world-ready):not(.no-gpu)[data-scene="2"] #opening:before{content:"";p
  .play-top{padding:12px 14px}
  .play-top h3,#player.portrait h3{font-size:clamp(16px,4.6vw,24px)}
  .play-top p{margin-top:4px}
- html:not(.world-ready):not(.no-gpu)[data-scene="2"] #opening:before{width:min(80vw,34svh);top:68%;left:59.2%}
+ html:not(.world-ready):not(.no-gpu) #opening:before{width:min(80vw,34svh);top:68%;left:59.2%}
 }
 @media(max-height:740px) and (orientation:portrait) and (max-width:500px){
  .identity{top:calc(var(--bar) + var(--cap) + 1.8svh)}
  .job{margin:1.8svh 0 1.4svh}
  .identity p{line-height:1.42}
  #face{height:34%}
- #face span{font-size:10px}
  .story-copy{top:50.5%}
  .service-copy{bottom:var(--base)}
  .step p{padding-bottom:8px}
@@ -195,7 +188,7 @@ html:not(.world-ready):not(.no-gpu)[data-scene="2"] #opening:before{content:"";p
  .identity{max-width:none}
  header,.story-base button{font-size:clamp(17px,1.06vw,36px)}
  .identity p,.step p,.story-copy p{font-size:clamp(22px,min(1.35vw,2.4svh),46px)}
- .job,.story-copy .date,.years a,.film-count,.launch-name,.look-title,.back,.scrollhint,#face span,#focus span,.flight-clock{font-size:clamp(15px,.9vw,30px)}
+ .job,.story-copy .date,.years a,.film-count,.back,.scrollhint,#focus span,.flight-clock{font-size:clamp(15px,.9vw,30px)}
  h2{font-size:min(6vw,8.7svh)}
  .story-copy h3{font-size:min(3.4vw,5.8svh)}
  .company,.film-info p{font-size:min(1.5vw,2.55svh)}
@@ -206,7 +199,6 @@ html:not(.world-ready):not(.no-gpu)[data-scene="2"] #opening:before{content:"";p
  .square,.li,.flight-bar button:not([hidden]){width:clamp(52px,3.2vw,110px);height:clamp(52px,3.2vw,110px)}
  .li{font-size:2.4vw}
  .square svg,.contactlink svg,.step svg,.flight-bar svg,.back svg,.job svg{font-size:1.65vw;width:1.65vw;height:1.65vw}
- .looks button{width:5.6vw;height:3.25vw}
  #watch span{width:4vw}
  #player{width:min(94vw,130svh)}
  #resume{width:min(94vw,1400px)}
@@ -237,7 +229,7 @@ html:not(.world-ready):not(.no-gpu)[data-scene="2"] #opening:before{content:"";p
  .story-copy h3{font-size:min(6.5vw,5svh)}
  .story-copy p{font-size:clamp(19px,2.8vw,28px)}
  .company{font-size:clamp(20px,3vw,30px)}
- .story-copy .date,.story-base button,#focus span,#face span,.look-title,.launch-name{font-size:clamp(14px,1.8vw,23px)}
+ .story-copy .date,.story-base button,#focus span{font-size:clamp(14px,1.8vw,23px)}
 }
 @media(max-height:540px) and (orientation:landscape){
  .step button{min-height:44px}

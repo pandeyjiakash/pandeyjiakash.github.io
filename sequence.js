@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const root=document.documentElement, films=portfolio.projects, views=['Ridgeline','Light trail','Hologram'];
+const root=document.documentElement, films=portfolio.projects;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const clamp=(v,lo=0,hi=1)=>Math.max(lo,Math.min(v,hi)), mix=(a,b,t)=>a+(b-a)*t;
 const smooth=(a,b,t)=>{const k=clamp((t-a)/(b-a));return k*k*(3-2*k)};
@@ -9,7 +9,7 @@ const jobs=portfolio.jobs, stops=$$('.anchor'), end=stops.length-1;
 // Physical scroll stops include every role. Scene coordinates hold on Profile during the flight.
 const profileStart=stops.indexOf($('#profile')), profileSpan=jobs.length-1;
 const profileScene=nav.indexOf('profile'), serviceScene=nav.indexOf('services');
-const state={look:0,section:0,index:0,frame:0,goal:0,step:0,stage:0,mx:0,my:0,x:0,y:0,photo:0,exposure:0,uncover:false,transition:0,pos:0,speed:0,time:0,compact:false,portraitAmount:0,paused:false};
+const state={section:0,index:0,frame:0,goal:0,step:0,stage:0,mx:0,my:0,x:0,y:0,photo:0,exposure:0,uncover:false,pos:0,speed:0,time:0,compact:false,paused:false};
 const spaceSky=$('.career-scape'),sky=$('#sky'), act=$('#watch'), profile=$('#resume'), player=$('#player'), full=player.querySelector('video');
 let screen, raf=0, oldT=0, scrollGoal=0, staticDraws=0, moved=false;
 let playing=-1, previewRequest=0, drag=null, ignore=0;
@@ -41,16 +41,6 @@ const setVisible=(n)=>{
 const mouseXY=e=>{if(!reduced.matches){state.mx=2*e.clientX/innerWidth-1;state.my=2*e.clientY/innerHeight-1;wake()}};
 document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')mouseXY(e)},{passive:true});
 document.addEventListener('pointerleave',()=>{state.mx=state.my=0;wake()});
-function setLook(i,remember=true){
-  state.look=i;state.transition=1;state.photo=state.exposure=0;
-  root.dataset.scene=i;
-  setPortrait(face,false);
-  $('.look-title').textContent=views[i];
-  $$('[data-look]').forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
-  if(remember){const url=new URL(location.href);url.searchParams.set('view',['ridge','light','holo'][i]);history.replaceState(null,'',url)}
-  wake()
-}
-$$('[data-look]').forEach((b,k)=>b.onclick=()=>setLook(k));
 const face=$('#face');
 face.addEventListener('pointermove',e=>{if(e.pointerType==='touch')mouseXY(e)},{passive:true});
 face.onpointerleave=()=>{state.mx=state.my=0;wake()};
@@ -59,7 +49,6 @@ function setPortrait(button,isPhoto){
  button.setAttribute('aria-label',isPhoto?'Show hologram of Akash Pandey':'Reveal original photo of Akash Pandey');
  if(button===face){
    state.uncover=isPhoto;
-   $('#face span').textContent=isPhoto?'Show hologram':'Reveal photo';
    wake();
  }
 }
@@ -182,10 +171,9 @@ $$('dialog').forEach(d=>{
   d.onclose=()=>{if(d===player){full.pause();full.removeAttribute('src');full.removeAttribute('poster');full.load()}state.paused=false;wake()}
 });
 window.addEventListener('keydown',e=>{
- if(state.paused||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(state.paused||state.section===0||e.altKey||e.ctrlKey||e.metaKey)return;
  const by=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(!by)return;
  e.preventDefault();
- if(state.section===0)setLook((state.look+by+3)%3);
  if(state.section===1)selectFilm(state.goal+by);
  if(state.section===serviceScene)stage((state.step+by+3)%3);
  if(state.section===profileScene)goTo(profileStart+milestone+by)
@@ -254,9 +242,7 @@ function draw(now){
  if(!state.flight.active)state.pos=damp(old,scrollGoal,ease(13));
  state.x=damp(state.x,stop?0:state.mx,ease(6));state.y=damp(state.y,stop?0:state.my,ease(6));
  state.speed=damp(state.speed,clamp((state.pos-old)/dt,-4,4),ease(7));
- state.transition=damp(state.transition,0,ease(4.2));
  state.stage=damp(state.stage,state.step,ease(7.5));
- state.portraitAmount=damp(state.portraitAmount,state.look===2?1:0,ease(5));
  state.exposure=stop?Number(state.uncover):clamp(state.exposure+(state.uncover?1:-1)*dt/.62);
  state.photo=smooth(0,1,state.exposure);
  if(!moved)state.frame=damp(state.frame,state.goal,ease(9.8));
@@ -295,7 +281,7 @@ function fallback(){
   rocket.style.transform='translate(-50%,-50%) translate('+x*s.height*.1+'px,'+(-y*s.height*.1)+'px) rotate('+(-roll)+'rad)';
   globe.style.opacity=1-smooth(.23,.76,Math.abs(s.sectionPos-profileScene));
   globe.style.transform='translate(-50%,-50%) rotate('+(s.story*64+s.time*3)+'deg)';
-  cube.style.opacity=(1-smooth(.16,.8,s.pos))*s.portraitAmount;
+  cube.style.opacity=1-smooth(.16,.8,s.pos);
   cube.src.endsWith(s.photo>.5?'portrait.webp':'holograph.webp')||(cube.src='assets/'+(s.photo>.5?'portrait.webp':'holograph.webp'));
   const dist=Math.abs(s.pos-1);
   outer.style.opacity=1-smooth(.32,.79,dist);
@@ -304,18 +290,15 @@ function fallback(){
  }}
 }
 const query=new URL(location.href).searchParams;
-const userView=query.get('view');
 // Existing bookmarks to individual films, roles and services open their original selection.
 const linkedFilm=films.findIndex(p=>p.id===query.get('film')||p.workCategory===query.get('film'));
 const linkedStage=portfolio.services.groups.findIndex(p=>p.id===query.get('stage'));
-const defaultLook=userView==='ridge'?0:userView==='light'?1:2;
-setLook(defaultLook,false);
 state.frame=Math.max(0,linkedFilm);
 selectFilm(state.frame,true);stage(Math.max(0,linkedStage));resize();
 const initialStop=stops.findIndex(el=>location.hash==='#'+el.id);
 if(initialStop>0)seek(initialStop);
-state.pos=scrollGoal;state.portraitAmount=state.look===2?1:0;setVisible(0);
+state.pos=scrollGoal;setVisible(0);
 if(query.get('show')==='education')window.addEventListener('load',()=>{
  $('[data-profile]').click();$('.sheet').scrollTop=$('.sheet').scrollHeight;
 },{once:true});
-import('./space.js').then(m=>m.createSpace({state,films,framePath,wake})).catch(err=>{console.warn('Using composited film preview',err);return fallback()}).then(s=>{screen=s;resize();if(playing>=0&&media.readyState>1)s.video(playing,media);wake()});
+import('./space.js?v=home2').then(m=>m.createSpace({state,films,framePath,wake})).catch(err=>{console.warn('Using composited film preview',err);return fallback()}).then(s=>{screen=s;resize();if(playing>=0&&media.readyState>1)s.video(playing,media);wake()});

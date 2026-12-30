@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-scene="2">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,14 +18,14 @@
 <link rel="preload" as="image" href="assets/holograph.webp">
 <link rel="preload" as="image" href="assets/portrait.webp">
 <link rel="preload" as="font" href="assets/syne-700.ttf" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="scene.css">
-<link rel="stylesheet" href="tour.css">
+<link rel="stylesheet" href="scene.css?v=home2">
+<link rel="stylesheet" href="tour.css?v=home2">
 <link rel="stylesheet" href="receiver.css">
-<link rel="stylesheet" href="adaptive.css">
+<link rel="stylesheet" href="adaptive.css?v=home2">
 <script src="data.js" defer></script>
 <script src="route.js" defer></script>
 <script src="tour.js" defer></script>
-<script src="sequence.js" defer></script>
+<script src="sequence.js?v=home2" defer></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -56,7 +56,7 @@
   <div id="home" class="anchor"></div><div id="work" class="anchor"></div>
   <div id="profile" class="anchor"></div><div id="eshtory" class="anchor"></div><div id="zingroll" class="anchor"></div><div id="pitch-perfekt" class="anchor"></div><div id="services" class="anchor"></div><div id="contact" class="anchor"></div>
   <div class="cinema">
-   <div id="sky" aria-hidden="true"><div class="backdrop ridge"></div><div class="backdrop light"></div><div class="backdrop signal"></div></div>
+   <div id="sky" aria-hidden="true"></div>
    <div class="career-scape" aria-hidden="true"></div>
    <canvas id="world" aria-hidden="true"></canvas>
    <div id="fallback" aria-hidden="true"><img class="f-photo" src="assets/holograph.webp" alt=""><div class="f-strip"></div><div class="f-globe"><i></i></div><div class="f-optic"></div><svg class="f-flight" viewBox="0 0 80 60"><use href="#flight-mark"/></svg></div>
@@ -67,19 +67,12 @@
      <p>I can help you integrate AI seamlessly into <a href="#services" data-step="0">pre-production</a>, <a href="#services" data-step="1">production</a> and <a href="#services" data-step="2">post-production</a> of your films.</p>
      <button id="launch" aria-label="Launch guided tour" aria-describedby="tour-guide">
       <span class="pad" aria-hidden="true"><i></i><i></i><i></i><svg><use href="#flight-mark"/></svg></span>
-      <span class="launch-name">Launch tour<svg viewBox="0 0 20 18" aria-hidden="true"><path d="m2 3 6 6-6 6m9-12 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
      </button>
      <span id="tour-guide" class="sr-only">Travel through all eight films, each role and the services. Pause or skip in the header. Scroll or press Escape to take over.</span>
     </div>
-    <button id="face" aria-label="Reveal original photo of Akash Pandey" aria-pressed="false"><span>Reveal photo</span></button>
+    <button id="face" aria-label="Reveal original photo of Akash Pandey" aria-pressed="false"></button>
     <div class="foot">
      <a class="scrollhint" href="#work"><svg viewBox="0 0 16 26" fill="none" stroke="currentColor"><rect x="1" y="1" width="14" height="24" rx="7"/><path d="M8 6v5" stroke-width="2"/></svg>Scroll to explore</a>
-     <div class="looks" role="group" aria-label="Change scene">
-      <span class="look-title" aria-live="polite">Hologram</span>
-      <button data-look="0" aria-pressed="false" aria-label="Ridgeline" title="Ridgeline"><img src="assets/ridge-thumb.webp" alt=""></button>
-      <button data-look="1" aria-pressed="false" aria-label="Light trail" title="Light trail"><img src="assets/light-thumb.webp" alt=""></button>
-      <button data-look="2" aria-pressed="true" aria-label="Hologram" title="Hologram"><img src="assets/holograph-thumb.webp" alt=""></button>
-     </div>
     </div>
    </section>
    <section id="selection" class="scene" aria-label="Work" inert>

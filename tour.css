@@ -1,7 +1,7 @@
 .sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap;padding:0;border:0}
 #launch{
-  --size:clamp(90px,7.65vw,136px);--indent:17px;
-  display:flex;position:relative;width:max-content;align-items:center;gap:10px;
+  --size:clamp(90px,7.65vw,136px);
+  display:flex;position:relative;width:max-content;min-height:44px;align-items:center;
   padding:0 0 0 1px;margin-top:clamp(19px,3.1svh,40px);
   color:var(--ice);isolation:isolate;touch-action:manipulation;
 }
@@ -13,14 +13,6 @@ html.world-ready .pad svg,html.no-gpu .pad svg{visibility:hidden}
 .pad i:nth-child(2){bottom:4%;width:78%;height:19%;border:1px solid #51f8ffbb;background:radial-gradient(ellipse,#15ffff55,#108bab04 65%)}
 .pad i:nth-child(3){bottom:0;border:2px solid transparent;border-left-color:white;border-right-color:var(--ice);animation:flick 3s ease-in-out infinite alternate}
 @keyframes flick{to{transform:rotate(-3deg) scale(.73,.67);opacity:.14}}
-.launch-name{display:flex;gap:14px;min-height:44px;align-items:center;position:relative;padding:2px 0;
-  font:500 clamp(13px,1.03vw,18px)/1.25 Plex,monospace;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap;
-  color:#b6faff;text-shadow:0 0 16px #00ecff54;transition:color .25s}
-.launch-name:after{content:"";position:absolute;bottom:2px;height:1px;width:100%;background:linear-gradient(90deg,#0c636d,#14efff 51%,#fff 55%,#0b6770 95%);background-size:200% 100%;transition:background-position .38s}
-.launch-name svg{width:16px;height:16px;transition:transform .38s var(--soft);color:var(--ice)}
-#launch:is(:hover,:focus-visible) .launch-name{color:white}
-#launch:is(:hover,:focus-visible) .launch-name:after{background-position:100% 0}
-#launch:is(:hover,:focus-visible) .launch-name svg{transform:translateX(4px)}
 #launch:is(:hover,:focus-visible) .pad:before{transform:scale(1.38)}
 .flight-bar[hidden]{display:none}
 .flight-bar{display:flex;align-items:center;gap:1px;color:#bdffff;margin-right:auto}
@@ -32,7 +24,7 @@ html.world-ready .pad svg,html.no-gpu .pad svg{visibility:hidden}
 #hold[aria-label="Resume tour"]{background:var(--ice);color:#020609;clip-path:polygon(15% 0,100% 0,100% 85%,85% 100%,0 100%,0 15%)}
 html.touring{scroll-behavior:auto;scroll-snap-type:none}
 .touring #launch{pointer-events:none!important}
-.touring .pad i,.touring .launch-name{opacity:0;transition:opacity .48s}
+.touring .pad i{opacity:0;transition:opacity .48s}
 .touring .progress{background:linear-gradient(90deg,#026572,#00eaff 93%,#fff)}
 .touring .progress:after{content:"";position:absolute;right:-2px;top:-2px;background:white;width:5px;height:5px;transform:rotate(45deg);box-shadow:0 0 9px 2px var(--ice)}
 .touring #opening .foot{opacity:.45}
@@ -49,9 +41,8 @@ background:repeating-radial-gradient(ellipse 25% 50% at 50% 50%,transparent 0 9p
   .flight-clock{gap:7px}
 }
 @media(max-aspect-ratio:4/5),(max-width:500px) and (orientation:portrait){
-  #launch{--size:clamp(73px,18.7vw,99px);margin-top:clamp(11px,2svh,21px);gap:8px}
-  .launch-name{font-size:12px;gap:10px}
-    .flight-clock{font-size:11px;padding-right:2px}
+  #launch{--size:clamp(73px,18.7vw,99px);margin-top:clamp(11px,2svh,21px)}
+  .flight-clock{font-size:11px;padding-right:2px}
 }
 @media(max-width:360px){.flight-clock{display:none}}
 @media(max-height:740px) and (orientation:portrait){
@@ -61,6 +52,5 @@ background:repeating-radial-gradient(ellipse 25% 50% at 50% 50%,transparent 0 9p
   #launch{--size:60px;margin-top:6px}
 }
 @media(max-height:540px) and (orientation:landscape){
-  #launch{--size:61px;margin-top:7px;gap:8px}
-  .launch-name{font-size:12px;min-height:36px}
+  #launch{--size:61px;margin-top:7px}
 }

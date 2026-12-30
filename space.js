@@ -1,4 +1,4 @@
-import {portrait} from './hologram.js';
+import {portrait} from './hologram.js?v=home2';
 import {voyage} from './voyage.js';
 import * as T from './assets/three.module.min.js';
 const {sin,cos,PI,sqrt,abs,pow,min,max}=Math, tau=PI*2;
@@ -206,9 +206,9 @@ function ribbon(scene,films,paths,wake){
 }
 function lightPath(scene){
  const geo=new T.PlaneGeometry(1,1,200,1);
- const uniforms={uT:{value:0},phase:{value:0},flow:{value:0},look:{value:0},size:{value:new T.Vector2()},lean:{value:new T.Vector2()},cut:{value:1}};
+ const uniforms={uT:{value:0},phase:{value:0},flow:{value:0},size:{value:new T.Vector2()},lean:{value:new T.Vector2()},cut:{value:1}};
  const fx=new T.ShaderMaterial({uniforms,transparent:true,depthTest:false,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
- vertexShader:`uniform float uT,phase,flow,look;
+ vertexShader:`uniform float uT,phase,flow;
  uniform vec2 size,lean;
  varying vec2 v;
  void main(){
@@ -245,7 +245,7 @@ function lightPath(scene){
   }
   gl_Position=projectionMatrix*modelViewMatrix*vec4(x,y,z,1.);
  }`,
- fragmentShader:`varying vec2 v;uniform float uT,phase,flow,look,cut;
+ fragmentShader:`varying vec2 v;uniform float uT,phase,flow,cut;
  void main(){
   float d=abs(v.y-.5);
   float running=fract(v.x*1.3-uT*.155-.33*phase);
@@ -265,10 +265,9 @@ function lightPath(scene){
  return function(s,W){
   const t=s.sectionPos,u=uniforms;
   u.uT.value=s.time;u.phase.value=t-smooth(1.67,2.31,t);u.flow.value=s.speed;u.size.value.set(W,s.compact?1:0);u.lean.value.set(s.x,s.y);
-  const gain=s.look===0?.84:s.look===1?.52:.54;
   // Close the ribbon behind the film strip and pick it up again around the lens.
   const leaveFilm=1-smooth(1.16,1.79,t);
-  const filmGain=mix(gain,1,smooth(.01,.36,t))*(1-smooth(.6,.93,t)*.84+smooth(1.05,1.42,t)*.81);
+  const filmGain=mix(.54,1,smooth(.01,.36,t))*(1-smooth(.6,.93,t)*.84+smooth(1.05,1.42,t)*.81);
   const lensGain=smooth(2.27,2.77,t)*(.32+smooth(3.1,3.94,t)*.54);
   u.cut.value=leaveFilm*filmGain+lensGain;
  }
@@ -304,7 +303,7 @@ function specks(scene){
  return (s,W)=>{
    uniforms.span.value=W;uniforms.u.value=s.time;uniforms.progress.value=s.pos;
    uniforms.offset.value.set(s.x,s.y);uniforms.power.value=abs(s.speed);
-   uniforms.strength.value=.38+.17*abs(s.speed)+.22*s.portraitAmount*(1-smooth(0,1,s.pos))+.14*smooth(0,1,s.pos)
+   uniforms.strength.value=.38+.17*abs(s.speed)+mix(.22,.14,smooth(0,1,s.pos))
  }
 }
 function portal(scene){

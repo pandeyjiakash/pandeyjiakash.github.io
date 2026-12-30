@@ -121,15 +121,14 @@ export function portrait(scene,wake){
  const dust=new T.Points(pts,sparks);dust.frustumCulled=false;dust.renderOrder=3;root.add(dust);
  return function(s,W,hh){
   const p=smooth(.0,.87,s.pos),u=uniforms;
-  root.visible=s.portraitAmount>.001&&p<1;
+  root.visible=p<1;
   if(!root.visible)return;
   const size=s.compact?min(W*.80,s.height<700?2.72:3.43):min(W*.49,6.88);
   const cx=W*(s.compact?.092:.217),cy=s.compact?(s.height<700?-1.96:-1.82):.27;
   root.position.set(cx-p*1.3,cy-p*.7,0);
   dust.rotation.set(.028*s.y,.045*(s.x-.34)-p*.42,-p*.29);
-  const alpha=(1-p)*s.portraitAmount;
   u.clock.value=s.time;u.scale.value=size*(1.-s.photo*.145);u.dpr.value=hh*s.compact*.00015+Math.min(2,hh/750);
-  u.mode.value=s.photo;u.opacity.value=alpha;u.burst.value=p+(1-s.portraitAmount)*.65;
+  u.mode.value=s.photo;u.opacity.value=1-p;u.burst.value=p;
   u.sweep.value=s.still?1.25:(s.time*.21+.3)%1.57-.26;
   u.spot.value.set((s.x*W*.5-cx)/size,(-s.y*5.-cy)/size)
  }
