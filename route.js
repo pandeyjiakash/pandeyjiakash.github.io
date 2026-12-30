@@ -26,7 +26,7 @@ function flightPose(s){
     -.28+.059*sin(clock*1.56)-.15*over-.89*ignition,-.16
   ];
   // Follow the changing frames across the free space above the film.
-  const film=s.frame*PI/4;
+  const film=s.frame*2*PI/portfolio.projects.length;
   const filmY=sm?(W>6.3?2.52:2.49):3.24;
   const work=[
     W*((sm?0:.191)+(sm?.225:.082)*sin(film-.9)+.009*bank),

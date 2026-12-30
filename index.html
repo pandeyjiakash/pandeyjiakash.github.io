@@ -17,14 +17,14 @@
 <link rel="modulepreload" href="assets/three.module.min.js">
 <link rel="preload" as="image" href="assets/stardust.webp" fetchpriority="high">
 <link rel="preload" as="font" href="assets/syne-700.ttf" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="scene.css?v=stardust1">
+<link rel="stylesheet" href="scene.css?v=nios1">
 <link rel="stylesheet" href="tour.css?v=stardust1">
 <link rel="stylesheet" href="receiver.css">
 <link rel="stylesheet" href="adaptive.css?v=stardust1">
-<script src="data.js" defer></script>
-<script src="route.js?v=stardust1" defer></script>
+<script src="data.js?v=nios1" defer></script>
+<script src="route.js?v=nios1" defer></script>
 <script src="tour.js" defer></script>
-<script src="sequence.js?v=stardust1" defer></script>
+<script src="sequence.js?v=nios1" defer></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -67,7 +67,7 @@
      <button id="launch" aria-label="Launch guided tour" aria-describedby="tour-guide">
       <span class="pad" aria-hidden="true"><i></i><svg><use href="#flight-mark"/></svg></span>
      </button>
-     <span id="tour-guide" class="sr-only">Travel through all eight films, each role and the services. Pause or skip in the header. Scroll or press Escape to take over.</span>
+     <span id="tour-guide" class="sr-only">Travel through all films, each role and the services. Pause or skip in the header. Scroll or press Escape to take over.</span>
     </div>
     <button id="face" aria-label="Holographic portrait of Akash Pandey" aria-pressed="false">
      <span class="stardust" aria-hidden="true"><img src="assets/stardust.webp" alt="" width="1536" height="1024" fetchpriority="high" draggable="false"></span>
@@ -77,7 +77,7 @@
     </div>
    </section>
    <section id="selection" class="scene" aria-label="Work" inert>
-    <div class="title-row"><h2>Selected work<span>.</span></h2><div class="film-count"><span id="number">01</span> / 08</div></div>
+    <div class="title-row"><h2>Selected work<span>.</span></h2><div class="film-count"><span id="number">01</span> <span id="total"></span></div></div>
     <div class="drag" aria-label="Browse films">
      <button class="previous square" aria-label="Previous film"><svg><use href="#right"/></svg></button>
      <button id="watch" aria-label="Play film"><span><svg><use href="#play"/></svg></span></button>

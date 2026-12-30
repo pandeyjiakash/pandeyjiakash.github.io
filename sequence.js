@@ -82,6 +82,7 @@ profileFace.onclick=()=>setPortrait(profileFace,profileFace.getAttribute('aria-p
 function framePath(i){return 'assets/images/'+films[i].id+'.jpg'}
 $('.frames').innerHTML=films.map((p,i)=>'<button aria-label="Select '+p.title+'" title="'+p.title+'"><img src="'+framePath(i)+'" alt="" draggable="false"></button>').join('');
 const thumbs=$$('.frames button');
+$('#total').textContent='/ '+number(films.length);
 function selectFilm(n,init=false){
   state.goal=n;
   const chosen=mod(n);
@@ -322,7 +323,8 @@ function fallback(){
   globe.style.transform='translate(-50%,-50%) scale('+s.flightScale+') rotate('+(s.story*64+s.time*3)+'deg)';
   const dist=Math.abs(s.pos-1);
   outer.style.opacity=1-smooth(.32,.79,dist);
-  elements.forEach((el,i)=>{const k=mod(i-s.frame+4)-4;el.style.visibility=Math.abs(k)>2.2?'hidden':'visible';el.style.transform='translate3d('+(k*106)+'%,0,'+(-Math.abs(k)*250)+'px) rotateY('+(-k*30)+'deg)';el.style.opacity=1-.32*Math.abs(k)});
+  const half=films.length/2;
+  elements.forEach((el,i)=>{const k=mod(i-s.frame+half)-half;el.style.visibility=Math.abs(k)>2.2?'hidden':'visible';el.style.transform='translate3d('+(k*106)+'%,0,'+(-Math.abs(k)*250)+'px) rotateY('+(-k*30)+'deg)';el.style.opacity=1-.32*Math.abs(k)});
   lens.style.opacity=smooth(serviceScene-.76,serviceScene-.07,s.sectionPos)*(1-smooth(.2,.78,s.sectionPos-serviceScene)+smooth(.47,1,s.sectionPos-serviceScene));lens.style.transform='translate(-50%,-50%) scale('+(s.section===serviceScene?.8:1)+') rotateY('+(s.stage*17+25+s.x*14)+'deg) rotateZ('+(s.time*9)+'deg)';
  }}
 }

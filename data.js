@@ -25,6 +25,18 @@ const portfolio = {
       "workCategory": "ai-films"
     },
     {
+      "id": "hyundai-i10-nios",
+      "brand": "HYUNDAI",
+      "title": "HYUNDAI i10 NIOS",
+      "subtitle": "AI commercial",
+      "duration": 20,
+      "categoryLabel": "COMMERCIAL",
+      "posterAlt": "A red Hyundai i10 NIOS driving under a sunlit flyover",
+      "posterWidth": 1280,
+      "posterHeight": 720,
+      "workCategory": "ai-films"
+    },
+    {
       "id": "air-india",
       "brand": "AIR INDIA",
       "title": "AIR INDIA Diwali Film",

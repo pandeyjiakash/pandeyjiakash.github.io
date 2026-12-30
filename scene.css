@@ -99,7 +99,8 @@ h2{font-size:clamp(42px,min(6vw,8.7svh),135px);line-height:.99}
 .film-info{position:absolute;bottom:5svh;inset-inline:var(--gutter);display:flex;align-items:center;flex-direction:column;gap:3.2svh;text-align:center}
 h3{font-size:clamp(22px,min(3vw,4svh),64px)}
 .film-info p,.play-top p{font-size:clamp(14px,1.13vw,19px);margin-top:8px;color:var(--smoke)}
-.frames{display:flex;gap:7px}
+.frames{display:flex;gap:7px;max-width:100%}
+.frames button{min-width:0}
 .frames button{width:min(6.4vw,10svh);height:min(3.8vw,6svh);min-height:38px}
 #craft,.service-copy,#outro{display:flex;flex-direction:column;justify-content:center}
 .service-copy{width:48%;max-width:900px}
@@ -223,7 +224,7 @@ dialog::backdrop{background:#01070aeb}
  h3{font-size:clamp(18px,4.5vw,26px)}
  .film-info p{font-size:14px;text-wrap:balance}
  .frames{gap:2px;width:100%}
- .frames button{width:12.5%;height:44px;min-height:30px;padding:2px}
+ .frames button{flex:1 1 0;width:auto;height:44px;min-height:30px;padding:2px}
  .frames img{object-fit:contain}
  .frames button:after{inset:8px 0}
  #face{left:55%;top:70%;width:min(76vw,calc(.405 * var(--h)))}
