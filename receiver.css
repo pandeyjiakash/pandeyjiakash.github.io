@@ -1,0 +1,46 @@
+/* Keep the communicator independent of the contact headline and the portal. */
+.signal-dock{position:absolute;z-index:2;left:var(--rim);top:calc(var(--bar) + var(--cap) + clamp(10px,2.6svh,44px));display:flex;align-items:center;max-width:calc(100% - 2 * var(--rim));gap:clamp(8px,1.2vw,28px)}
+.end-copy h2{font-size:min(7.6vw,16svh)}
+.channels{display:flex;position:relative;width:max-content;max-width:100%;align-items:center;gap:clamp(16px,1.8vw,36px);margin-top:5svh}
+.channels .mail{margin-top:0}
+#receiver{display:grid;place-items:center;min-width:44px;min-height:44px;width:clamp(68px,5.3vw,99px);aspect-ratio:1.33;isolation:isolate;position:relative;flex:none}
+#receiver:before{content:"";position:absolute;inset:-15%;background:radial-gradient(closest-side,#00efff26,transparent);z-index:-1;transition:transform .35s,opacity .35s}
+#receiver .probe{display:block;width:100%;height:auto;overflow:visible}
+#receiver .pod{animation:float-unit 4.6s ease-in-out infinite alternate}
+#receiver .rotor,#receiver .pupil{transform-origin:56px 42px}
+#receiver .rotor{transition:transform .9s var(--soft)}
+#receiver .pupil{animation:beacon 3.2s ease-in-out infinite alternate}
+#receiver use{transition:transform .5s var(--soft)}
+#receiver:is(:hover,:focus-visible) .rotor{transform:rotate(60deg)}
+#receiver[aria-expanded=true] .rotor{transform:rotate(180deg)}
+#receiver:is(:hover,:focus-visible,[aria-expanded=true]):before{transform:scale(1.4)}
+#receiver[aria-expanded=true] .pod{animation-play-state:paused}
+#receiver[aria-expanded=true] use{transform:translateX(-7px)}
+#receiver[aria-expanded=true] .pupil{animation:none;filter:drop-shadow(0 0 6px #68ffff)}
+#frequency{position:relative;overflow:hidden;min-width:0;line-height:1}
+#frequency:not([hidden]){display:flex;animation:receive .5s var(--soft) both}
+#frequency:after{content:"";width:1px;background:#b6ffff;height:80%;box-shadow:0 0 12px #00efff;position:absolute;left:0;top:10%;pointer-events:none;animation:sweep .58s var(--soft) both}
+#call{min-height:44px;display:inline-flex;align-items:center;gap:.64em;text-shadow:0 1px 6px #010608;font:500 clamp(15px,1.6vw,30px) Plex,monospace;letter-spacing:.025em;color:var(--ice);font-variant-numeric:tabular-nums;white-space:nowrap;user-select:text}
+#call svg{width:1.02em;height:1.02em}
+#call:hover,#call:focus-visible{color:white;outline-offset:-2px;text-decoration:underline;text-underline-offset:.23em}
+@keyframes receive{from{clip-path:inset(0 100% 0 0);opacity:.18}to{clip-path:inset(0);opacity:1}}
+@keyframes sweep{0%{left:0;opacity:0}10%,76%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes float-unit{from{transform:translateY(2px)}to{transform:translateY(-3px)}}
+@keyframes beacon{0%{filter:drop-shadow(0 0 1px #45f7ff)}100%{filter:drop-shadow(0 0 6px #3eecff)}}
+@media(max-aspect-ratio:4/5),(max-width:500px) and (orientation:portrait){
+ .channels{gap:3.5vw;margin-top:3.8svh}
+ .channels .mail{gap:2.6vw;font-size:clamp(15px,4.45vw,24px)}
+ #receiver{width:clamp(52px,15vw,76px)}
+ #frequency{background:linear-gradient(90deg,transparent,#020609ee 22%,#020609b5);padding-right:6px}
+ #call{font-size:clamp(15px,4vw,20px)}
+ .end-copy{position:absolute;left:var(--gutter);right:var(--gutter);top:50%}
+ .end-copy h2{font-size:min(13vw,10.4svh)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .channels{margin-top:3svh;gap:12px}
+ #receiver{width:54px}
+ .end-copy{position:static;transform:translateY(-3svh)}
+ .end-copy h2{font-size:min(7.6vw,15svh)}
+ .signal-dock{top:calc(var(--bar) + var(--cap) + 2px)}
+}
+@media(prefers-reduced-motion:reduce){#frequency:after{display:none}}
